@@ -1,4 +1,4 @@
-﻿# Dynamic Form Builder
+# Dynamic Form Builder
 
 ## About the Project
 
@@ -26,8 +26,8 @@ not affect older submissions.
 
 - Create, update and delete forms.
 - Add sections and questions to a form.
-- Support text, number and dropdown fields.
-- Configure dropdown options.
+- Support TEXT, NUMBER, DROPDOWN, RADIO, CHECKBOX and DATE fields.
+- Configure bilingual options for dropdown, radio and checkbox fields.
 - Check required fields and user inputs.
 - Do not allow duplicate access keys.
 - Save form entries to the database.
@@ -166,6 +166,47 @@ Some of the scenarios tested were:
 | POST | /api/submissions/form/{formId} |
 | GET | /api/submissions/form/{formId} |
 | GET | /api/submissions/{id} |
+
+## Additional Features
+
+- Create nested forms with sections, questions and options.
+- Retrieve the active form with its structure.
+- Allow only one active form at a time.
+- Support required, optional, editable and non-editable fields.
+- Support active and inactive questions.
+- Support optional units and suffixes.
+- Calculate percentages automatically.
+- Validate numeric, date and selected option values.
+
+## Assumptions and Limitations
+
+- The application is backend-only and uses REST APIs.
+- PostgreSQL is required for data storage.
+- Checkbox selections use comma-separated values.
+- Submission answers are mapped using question IDs.
+- Automatic calculation currently supports the percentage formula:
+  (obtainedMarks / totalMarks) * 100.
+- Authentication and role-based authorization are outside
+  the current implementation.
+- Image and file upload fields are not supported.
+
+## Nested Form API
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | /api/forms/nested | Create a complete nested form |
+| GET | /api/forms/active | Retrieve the active form structure |
+
+## Automated Test Result
+
+- Tests run: 1
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- Maven result: BUILD SUCCESS
+
+The application context test passed with PostgreSQL.
+This does not represent complete automated API test coverage.
 
 ## Author
 

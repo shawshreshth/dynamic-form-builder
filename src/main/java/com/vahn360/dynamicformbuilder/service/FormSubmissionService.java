@@ -64,6 +64,15 @@ public class FormSubmissionService {
                         field.getSection().isActive())
                 .toList();
 
+        for (FormField field : fields) {
+            if (!field.isEditable() &&
+                    !field.isAutoCalculate() &&
+                    answers.containsKey(field.getId())) {
+                throw new IllegalArgumentException(
+                        field.getLabel() + " is not editable");
+            }
+        }
+
         calculationService.applyCalculations(fields, answers);
         Set<Long> validIds = new HashSet<>();
 
@@ -88,7 +97,7 @@ public class FormSubmissionService {
                 }
             }
 
-            if ("DROPDOWN".equalsIgnoreCase(field.getType())
+            if (("DROPDOWN".equalsIgnoreCase(field.getType()) || "RADIO".equalsIgnoreCase(field.getType()))
                     && answer != null && !answer.isBlank()) {
 
                 boolean validOption = optionRepository
@@ -98,7 +107,34 @@ public class FormSubmissionService {
 
                 if (!validOption) {
                     throw new IllegalArgumentException(
-                            "Invalid dropdown value for " + field.getLabel());
+                            "Invalid option value for " + field.getLabel());
+                }
+            }
+
+            if ("DATE".equalsIgnoreCase(field.getType())
+                    && answer != null && !answer.isBlank()) {
+                try {
+                    java.time.LocalDate.parse(answer.trim());
+                } catch (java.time.format.DateTimeParseException ex) {
+                    throw new IllegalArgumentException(
+                            field.getLabel() + " must be a valid date (YYYY-MM-DD)");
+                }
+            }
+
+            if ("CHECKBOX".equalsIgnoreCase(field.getType())
+                    && answer != null && !answer.isBlank()) {
+
+                Set<String> allowed = optionRepository
+                        .findByField_IdAndActiveTrueOrderByDisplayOrderAsc(field.getId())
+                        .stream()
+                        .map(option -> option.getValue())
+                        .collect(java.util.stream.Collectors.toSet());
+
+                for (String value : answer.split(",", -1)) {
+                    if (!allowed.contains(value.trim())) {
+                        throw new IllegalArgumentException(
+                                "Invalid checkbox value for " + field.getLabel());
+                    }
                 }
             }
 
@@ -156,8 +192,3 @@ public class FormSubmissionService {
                     new ResourceNotFoundException("Submission not found"));
     }
 }
-
-
-
-
-
